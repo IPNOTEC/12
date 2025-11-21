@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOZON.XYZ • Game Arena</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        /* ====== CSS FROM FILE 1 (CLUBICLES) ====== */
+        :root {
+            /* CLUBICLES Colors */
+            --primary: #8F00FF;
+            --secondary: #707070;
+            --accent: #45DE10;
+            --white: #FFFFFF;
+            --black: #000000;
+            --darkgrey: #1A1A1A;
+            --mediumgrey: #333333;
+            --lightgrey: #777777;
+            --glass: rgba(255, 255, 255, 0.08);
+            --glow-color: rgba(255, 255, 255, 0.3);
+            
+            /* VIBGYOR Colors for Community */
+            --violet: #9400D3;
+            --indigo: #4B0082;
+            --blue: #0000FF;
+            --green: #00FF00;
+            --yellow: #FFFF00;
+            --orange: #FF7F00;
+            --red: #FF0000;
+            --grey: #808080;
+            
+            /* Effects */
+            --neon-glow: 0 0 20px currentColor;
+            --transition: all 0.3s ease;
+            
+            /* Fonts */
+            --font-main: 'Share Tech Mono', monospace;
+            --font-futuristic: 'Orbitron', sans-serif;
+            --font-rajdhani: 'Rajdhani', sans-serif;
+            
+            /* Rose Gold Theme (Re-purposed from File 1's hero) */
+            --rose-gold: #8A2BE2; /* Using this as a primary accent */
+            --rose-gold-light: #B873FF;
+            --rose-gold-dark: #6B00B3;
+            --dark-green: #011A10;
+            --darker-green: #001009;
+            --darkest-green: #000705;
+            --grid-color: rgba(138, 43, 226, 0.1);
+            --pc-bezel: #111111;
+            --active-color: #8A2BE2;
+            
+            /* Map File 2's max-width */
+            --max-width: 1200px;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Base body styling from File 1 */
+        html, body {
+            height: 100%;
+            font-family: var(--font-main);
+            /* Background from File 1's hero-section */
+            background: radial-gradient(circle at 50% 50%, 
+                var(--dark-green) 0%, 
+                var(--darkest-green) 70%);
+            color: var(--white);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* Background elements from File 1 */
+        .cyber-grid {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.5;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .particles {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(138, 43, 226, 0.6);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) scale(0.5);
+                opacity: 0;
+            }
+            50% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-100vh) scale(1.2);
+                opacity: 0;
+            }
+        }
+        
+        .glow-line {
+            position: fixed;
+            inset: 0;
+            height: 1px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                var(--rose-gold), 
+                transparent);
+            filter: drop-shadow(0 0 5px var(--rose-gold));
+            animation: scan 8s infinite linear;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            50% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+        
+        /* ====== CSS FROM FILE 2 (DOZONE) - ADAPTED FOR FILE 1'S THEME ====== */
+        
+        /* page container */
+        .page {
+          position:relative;
+          z-index:2;
+          min-height:100vh;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          padding:36px;
+        }
+
+        .frame {
+          width:100%;
+          max-width: var(--max-width);
+          /* Style from File 1's .panel */
+          background: var(--darkgrey);
+          padding: 26px;
+          border-radius: 15px;
+          box-shadow: 0 15px 60px rgba(0,0,0,0.7);
+          border: 1px solid var(--secondary);
+          backdrop-filter: blur(10px) saturate(120%);
+          overflow: visible;
+        }
+
+        header.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+        .brand{font-weight:700;letter-spacing:1px;display:flex;gap:14px;align-items:center; font-family: var(--font-futuristic);}
+        .brand .logo{
+            font-family: var(--font-futuristic);
+            padding: 8px 12px;
+            border-radius:10px;
+            background: var(--glass);
+            border: 1px solid var(--secondary);
+            font-size: 18px;
+            color: var(--accent);
+        }
+
+        /* Hero (large) */
+        .hero {
+          display:flex;
+          align-items:center;
+          justify-content:space-between;
+          gap:18px;
+          margin-bottom:18px;
+        }
+        .become {
+            font-family: var(--font-futuristic);
+            font-size: 56px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            line-height: 0.95;
+        }
+        .become .nothing {
+            opacity: 0.95;
+            /* Color from File 1's hero */
+            color: var(--rose-gold);
+            text-shadow: 0 0 30px rgba(138, 43, 226, 0.5);
+        }
+        .become .blink-i{
+            font-size: 82px;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: var(--glass);
+            border: 1px dashed var(--secondary);
+            box-shadow: 0 0 36px 3px rgba(69, 222, 16, 0.1) inset;
+            transition: transform .18s;
+            color: var(--accent);
+        }
+        .blink-i .bar{display:inline-block;animation:blink 1s steps(1) infinite}
+        .blink-i:hover{transform:scale(1.05)}
+        @keyframes blink{0%{opacity:1}50%{opacity:0.08}100%{opacity:1}}
+
+        .mutedline{
+            font-size: 17px;
+            color: var(--lightgrey);
+            margin-top: 6px;
+            max-width: 700px;
+            font-family: var(--font-rajdhani);
+        }
+
+        .fkey{
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: var(--mediumgrey);
+            border: 1px solid var(--secondary);
+            box-shadow: 0 6px 24px rgba(0,0,0,0.6);
+        }
+        .fkey .kbd{
+            font-family: var(--font-main);
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: var(--glass);
+            border: 1px solid var(--secondary);
+        }
+
+        /* main game area */
+        .game-shell{display:none;margin-top:20px;gap:22px}
+        .game-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+        @media (max-width:1100px){.game-grid{grid-template-columns:1fr}}
+        
+        /* Using File 1's .panel style */
+        .panel{
+            background: var(--darkgrey);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid var(--secondary);
+            box-shadow: 0 0 20px var(--glow-color);
+        }
+        .panel-title{
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            font-family: var(--font-futuristic);
+            color: var(--accent);
+        }
+        label{display:block;margin-bottom:8px;color:var(--lightgrey);font-size:15px; font-family: var(--font-rajdhani);}
+
+        /* Using File 1's form styling */
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--secondary);
+            background: var(--mediumgrey);
+            color: var(--white);
+            font-size: 16px;
+            outline: none;
+            font-family: var(--font-main);
+        }
+        input:focus, select:focus, textarea:focus {
+            box-shadow: 0 0 12px rgba(69, 222, 16, 0.2);
+            border-color: var(--accent);
+        }
+
+        .btn{
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 15px;
+            font-family: var(--font-rajdhani);
+            text-transform: uppercase;
+            transition: var(--transition);
+        }
+        .btn.primary{
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            color: var(--black);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+        }
+        .btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px var(--accent);
+        }
+        .btn.ghost{
+            background: transparent;
+            border: 1px solid var(--secondary);
+            color: var(--white);
+        }
+        .btn.ghost:hover {
+            background: var(--glass);
+            border-color: var(--white);
+        }
+
+        .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-start;margin-top:12px}
+
+        .player-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+        @media (max-width:1100px){.player-list{grid-template-columns:repeat(2,1fr)}}
+        @media (max-width:600px){.player-list{grid-template-columns:1fr}}
+        
+        .player-card{
+            padding: 12px;
+            border-radius: 10px;
+            background: var(--mediumgrey);
+            border: 1px solid var(--secondary);
+        }
+        .player-name{font-weight:800;font-size:18px;margin-bottom:6px; font-family: var(--font-rajdhani);}
+        .player-points{font-weight:900;color:var(--accent);font-size:18px}
+
+        .scene-container{
+            margin-top: 12px;
+            background: var(--darkergreen); /* Custom */
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid var(--secondary);
+        }
+        .scene-title{font-size:22px;font-weight:800;margin-bottom:10px; font-family: var(--font-rajdhani); color: var(--rose-gold);}
+        .scene-content{
+            min-height: 120px;
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(0,0,0,0.25);
+            font-size: 16px;
+            border: 1px solid var(--secondary);
+        }
+        .action-text{padding:10px;border-radius:8px;margin-bottom:8px;font-size:16px}
+        .blue-text{background:rgba(0, 255, 255, 0.1);color:var(--green);border-left:4px solid var(--green)}
+        .pink-text{background:rgba(255, 77, 166, 0.1);color:var(--rose-gold-light);border-left:4px solid var(--rose-gold-light)}
+
+        .timer{
+            font-size: 48px;
+            font-weight: 900;
+            text-align: center;
+            margin: 18px 0;
+            color: var(--rose-gold);
+            font-family: var(--font-main);
+        }
+
+        .points-table{width:100%;border-collapse:collapse;margin-top:12px;background:transparent}
+        .points-table th{padding:12px;text-align:left;color:var(--lightgrey);font-size:14px; font-family: var(--font-rajdhani);}
+        .points-table td{padding:12px;border-top:1px solid var(--secondary);font-size:15px}
+
+        /* modals */
+        .modal { display:none; position:fixed; inset:0; z-index:9999; align-items:center; justify-content:center; background:rgba(0,0,0,0.7); padding:20px; backdrop-filter: blur(5px);}
+        .modal .box{
+            background: var(--darkgrey);
+            padding: 18px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 760px;
+            border: 1px solid var(--accent);
+            box-shadow: 0 0 30px var(--accent);
+        }
+        .modal h3{font-size:22px;margin-bottom:10px; font-family: var(--font-futuristic); color: var(--accent);}
+        .choice-row{
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            justify-content: space-between;
+            padding: 8px 6px;
+            border-radius: 8px;
+            background: var(--mediumgrey);
+            margin-bottom: 8px;
+        }
+        .choice-row label{font-weight:700; font-family: var(--font-rajdhani);}
+
+        /* helpful small */
+        .small-muted{font-size:13px;color:var(--lightgrey);margin-top:8px}
+
+        /* ensure large, visible clickable */
+        button, select, input { -webkit-tap-highlight-color: rgba(0,0,0,0.0); }
+
+        @media (max-width:768px){
+            .hero { flex-direction: column; text-align: center; }
+        }
+
+        @media (max-width:520px){
+          .become{font-size:34px}.become .blink-i{font-size:44px}.frame{padding:14px}
+          .panel-title{font-size:20px}.timer{font-size:36px}
+        }
+    </style>
+</head>
+<body>
+    <div class="cyber-grid"></div>
+    <div class="particles" id="particles"></div>
+    <div class="glow-line" style="width: 80%; left: 10%"></div>
+    <div class="glow-line" style="width: 60%; left: 20%; animation-delay: -2s"></div>
+
+    <div class="page">
+        <div class="frame" role="main" aria-label="I Game Frame">
+            <header class="topbar">
+                <div class="brand">
+                    <div class="logo">DO</div>
+                    <div style="color:var(--lightgrey);font-size:13px">DOZON.XYZ</div>
+                </div>
+                <div class="fkey" title="Reset / F11">
+                    <div class="kbd">XXX</div>
+                    <div style="font-size:13px;color:var(--muted)">FFF</div>
+                    <button id="globalReset" class="btn ghost" style="margin-left:8px">RESET</button>
+                </div>
+            </header>
+
+            <div class="hero" aria-hidden="false">
+                <div>
+                    <div class="become">
+                        <div class="nothing">XPERIENCE</div>
+                        <div class="nothing">REAL</div>
+                        <div class="blink-i" id="blinkI"><span class="bar">.XYZ</span></div>
+                    </div>
+                    <div class="mutedline">SAFE  SECURE  SELECTIVE</div>
+                </div>
+
+                <div style="width:340px">
+                    <div class="panel" style="padding:14px">
+                        <div style="font-weight:800;font-size:15px;color:var(--muted)">Quick Start</div>
+                        <div style="margin-top:10px">
+                            <div class="small-muted">1. Click the blinking <strong>.CLUB</strong> → reveals game.</div>
+                            <div class="small-muted">2. Add players, generate scene.</div>
+                            <div class="small-muted">3. After scene generation assign <strong>Act</strong> or <strong>Watch</strong> for each participant, then PLAY.</div>
+                        </div>
+                        <div style="margin-top:12px" class="actions">
+                            <button class="btn primary" id="quickBegin">Click to Begin</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-shell" id="gameShell" aria-hidden="true">
+                <div class="game-grid">
+                    <div class="panel" aria-label="Player Setup Panel">
+                        <div class="panel-title">Player Setup</div>
+
+                        <label for="playerName">Your Name (U-ID)</label>
+                        <input type="text" id="playerName" placeholder="Enter your unique name" aria-label="Player name">
+
+                        <label style="margin-top:8px">Gender</label>
+                        <div style="display:flex;gap:8px;margin-bottom:8px">
+                            <button class="btn ghost genderBtn" data-gender="male">Male</button>
+                            <button class="btn ghost genderBtn" data-gender="female">Female</button>
+                            <button class="btn ghost genderBtn" data-gender="other">Other</button>
+                        </div>
+                        <input type="hidden" id="playerGender" value="male">
+
+                        <label style="margin-top:8px">Your 3 DO Actions</label>
+                        <input type="text" id="do1" placeholder="Do action 1" class="" />
+                        <input type="text" id="do2" placeholder="Do action 2" />
+                        <input type="text" id="do3" placeholder="Do action 3" />
+                        <div class="controls">
+                            <button class="btn ghost" id="randomDoBtn">Random DOs</button>
+                        </div>
+
+                        <label style="margin-top:8px">Your 3 DON'T Rules</label>
+                        <input type="text" id="dont1" placeholder="Don't rule 1" />
+                        <input type="text" id="dont2" placeholder="Don't rule 2" />
+                        <input type="text" id="dont3" placeholder="Don't rule 3" />
+                        <div class="controls">
+                            <button class="btn ghost" id="randomDontBtn">Random DON'Ts</button>
+                        </div>
+
+                        <div class="controls" style="margin-top:12px">
+                            <button class="btn primary" id="saveBtn">Save Player</button>
+                            <button class="btn ghost" id="resetBtn">Reset Game</button>
+                        </div>
+
+                        <div style="margin-top:14px">
+                            <label>Players (Max: 12)</label>
+                            <div class="player-list" id="playerList" aria-live="polite">
+                                </div>
+                        </div>
+                    </div>
+
+                    <div class="panel" aria-label="Game Arena Panel">
+                        <div class="panel-title">Game Arena</div>
+
+                        <label for="participants">Number of Participants</label>
+                        <select id="participants" aria-label="Number of participants">
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4" selected>4</option>
+                            <option value="6">6</option>
+                            <option value="8">8</option>
+                            <option value="12">12</option>
+                        </select>
+
+                        <label style="margin-top:8px">Scene Duration (seconds)</label>
+                        <input type="number" id="sceneDuration" value="180" min="30" max="600">
+
+                        <div class="controls">
+                            <button class="btn primary" id="generateBtn">Generate Scene</button>
+                            <button class="btn ghost" id="openAssignBtn">Assign Act/Watch</button>
+                            <button class="btn ghost" id="startBtn">Start Scene</button>
+                            <button class="btn ghost" id="endBtn">End Scene</button>
+                        </div>
+
+                        <div class="scene-container" style="margin-top:12px">
+                            <div class="scene-title">Current Scene</div>
+                            <div class="scene-content" id="sceneContent"><p style="margin:0">No active scene. Generate a scene to begin.</p></div>
+
+                            <div class="timer" id="timer">03:00</div>
+
+                            <table class="points-table" aria-label="Points table">
+                                <thead>
+                                    <tr><th>Player</th><th>Gender</th><th>Points</th><th>Status</th></tr>
+                                </thead>
+                                <tbody id="pointsTableBody"></tbody>
+                            </table>
+                            <div class="small-muted">Note: ACT = <strong>10 pts</strong>, WATCH = <strong>1 pt</strong>. Assign choices before PLAY to confirm.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal" id="assignModal" aria-hidden="true" role="dialog" aria-modal="true">
+                <div class="box">
+                    <h3>Assign: Act or Watch</h3>
+                    <p class="small-muted">Choose for each participant whether they will ACT (10 pts) or WATCH (1 pt). Defaults to WATCH.</p>
+                    <div id="assignList" style="margin-top:12px;max-height:360px;overflow:auto"></div>
+                    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+                        <button class="btn ghost" id="assignCancel">Cancel</button>
+                        <button class="btn primary" id="assignConfirm">Confirm & Play</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal" id="resultModal" aria-hidden="true">
+                <div class="box">
+                    <h3>Scene Complete</h3>
+                    <div id="resultText"></div>
+                    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+                        <button class="btn primary" id="resultClose">Continue</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        /***** Data & Initialization *****/
+        
+        // Particle creation function from File 1
+        function createParticles() {
+            const container = document.getElementById('particles');
+            if (!container) return;
+            for(let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.width = particle.style.height = 
+                    Math.random() * 4 + 2 + 'px';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                container.appendChild(particle);
+            }
+        }
+        
+        // Some random DOs and DON'Ts taken from user file (kept but they are user-supplied)
+        const randomDOs = [
+          "Share a short confident story about your proudest moment",
+          "Perform an expressive gesture to show leadership",
+          "Deliver a quick 30-second pitch about a dream product",
+          "Lead a group cheer for 20 seconds",
+          "Describe your most inspiring idea in 2 sentences",
+          "Act out a heroic entrance",
+          "Recite a short motivational line",
+          "Show a memorable facial expression for a scene",
+          "Demonstrate one supportive gesture to the group",
+          "Show how you'd close a great deal in 15 seconds"
+        ];
+
+        const randomDONTs = [
+          "Don't touch anyone without explicit permission",
+          "Don't use explicit sexual language",
+          "Don't remove any clothing",
+          "Don't make anyone feel uncomfortable",
+          "Don't pressure anyone into doing something",
+          "Don't break character during the scene",
+          "Don't share personal information that's too private",
+          "Don't make inappropriate physical contact",
+          "Don't ignore someone's established boundaries",
+          "Don't break eye contact during a key moment"
+        ];
+
+        // Game state
+        let players = []; // {name, gender, doActions[], dontRules[], points, performing}
+        let currentScene = null;
+        let timerInterval = null;
+        let timeRemaining = 180;
+
+        // DOM refs
+        const blinkI = document.getElementById('blinkI');
+        const quickBegin = document.getElementById('quickBegin');
+        const gameShell = document.getElementById('gameShell');
+        const globalReset = document.getElementById('globalReset');
+
+        const playerNameInput = document.getElementById('playerName');
+        const playerGenderInput = document.getElementById('playerGender');
+        const genderBtns = document.querySelectorAll('.genderBtn');
+        const doInputs = [document.getElementById('do1'), document.getElementById('do2'), document.getElementById('do3')];
+        const dontInputs = [document.getElementById('dont1'), document.getElementById('dont2'), document.getElementById('dont3')];
+        const playerList = document.getElementById('playerList');
+        const randomDoBtn = document.getElementById('randomDoBtn');
+        const randomDontBtn = document.getElementById('randomDontBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        const participantsSelect = document.getElementById('participants');
+        const sceneDurationInput = document.getElementById('sceneDuration');
+        const generateBtn = document.getElementById('generateBtn');
+        const openAssignBtn = document.getElementById('openAssignBtn');
+        const startBtn = document.getElementById('startBtn');
+        const endBtn = document.getElementById('endBtn');
+
+        const sceneContent = document.getElementById('sceneContent');
+        const timerDisplay = document.getElementById('timer');
+        const pointsTableBody = document.getElementById('pointsTableBody');
+
+        const assignModal = document.getElementById('assignModal');
+        const assignList = document.getElementById('assignList');
+        const assignCancel = document.getElementById('assignCancel');
+        const assignConfirm = document.getElementById('assignConfirm');
+
+        const resultModal = document.getElementById('resultModal');
+        const resultText = document.getElementById('resultText');
+        const resultClose = document.getElementById('resultClose');
+
+        // helpers
+        function saveToStorage(){ try { localStorage.setItem('vipPlayers', JSON.stringify(players)); localStorage.setItem('vipScene', JSON.stringify(currentScene)); } catch(e) { console.warn("Could not save to localStorage", e); } }
+        function loadFromStorage(){
+          try {
+            const p = localStorage.getItem('vipPlayers'); const s = localStorage.getItem('vipScene');
+            if(p) players = JSON.parse(p);
+            if(s) currentScene = JSON.parse(s);
+          } catch(e) {
+            console.warn("Could not load from localStorage", e);
+            players = [];
+            currentScene = null;
+          }
+        }
+
+        // UI init
+        function showGameShell(){
+          gameShell.style.display = 'block';
+          gameShell.setAttribute('aria-hidden', 'false');
+        }
+
+        blinkI.addEventListener('click', ()=>{ showGameShell(); scrollIntoGame(); });
+        quickBegin.addEventListener('click', ()=>{ showGameShell(); scrollIntoGame(); });
+
+        function scrollIntoGame(){
+          setTimeout(()=>{ document.querySelector('.frame').scrollIntoView({behavior:'smooth', block:'start'}); }, 80);
+        }
+
+        // Gender buttons
+        genderBtns.forEach(btn=>{
+          btn.addEventListener('click', ()=>{
+            genderBtns.forEach(b=>b.classList.remove('selected')); // 'selected' class might not be in CSS, but logic is sound
+            btn.classList.add('selected');
+            btn.style.borderColor = 'var(--accent)'; // Added visual feedback
+            playerGenderInput.value = btn.dataset.gender;
+          });
+        });
+        // default
+        document.querySelector('.genderBtn[data-gender="male"]').classList.add('selected');
+
+        // random fillers
+        randomDoBtn.addEventListener('click', ()=>{
+          const sel = shuffle(randomDOs).slice(0,3);
+          doInputs.forEach((i,idx)=> i.value = sel[idx] || '');
+        });
+        randomDontBtn.addEventListener('click', ()=>{
+          const sel = shuffle(randomDONTs).slice(0,3);
+          dontInputs.forEach((i,idx)=> i.value = sel[idx] || '');
+        });
+
+        // Save player
+        saveBtn.addEventListener('click', ()=>{
+          const name = playerNameInput.value.trim();
+          const gender = playerGenderInput.value || 'other';
+          if(!name){ alert('Please enter your name'); return; }
+          const exists = players.findIndex(p=>p.name.toLowerCase() === name.toLowerCase());
+          const doActions = doInputs.map(i=>i.value.trim()).filter(x=>x);
+          const dontRules = dontInputs.map(i=>i.value.trim()).filter(x=>x);
+
+          if(exists !== -1){
+            players[exists].gender = gender;
+            players[exists].doActions = doActions;
+            players[exists].dontRules = dontRules;
+          } else {
+            if(players.length >= 12){ alert('Maximum 12 players allowed'); return; }
+            players.push({ name, gender, doActions, dontRules, points:0, performing:false, status:'idle' });
+          }
+          saveToStorage(); renderPlayerList(); updatePointsTable(); clearPlayerInputs();
+        });
+
+        function clearPlayerInputs(){
+          playerNameInput.value=''; doInputs.forEach(i=>i.value=''); dontInputs.forEach(i=>i.value='');
+        }
+
+        // Render players
+        function renderPlayerList(){
+          playerList.innerHTML = '';
+          players.forEach(p=>{
+            const div = document.createElement('div');
+            div.className = 'player-card';
+            div.innerHTML = `
+              <div class="player-name">${escapeHtml(p.name)}</div>
+              <div style="font-size:13px;color:var(--muted)">${escapeHtml(p.gender)}</div>
+              <div style="margin-top:8px;display:flex;gap:8px;align-items:center;justify-content:space-between">
+                <div class="player-points">${p.points} pts</div>
+                <div>
+                  <button class="btn ghost small" data-action="remove" data-name="${escapeHtml(p.name)}" style="padding: 5px 10px; font-size: 12px;">Remove</button>
+                </div>
+              </div>
+            `;
+            playerList.appendChild(div);
+          });
+          // fill empty slots
+          for(let i=players.length;i<12;i++){
+            const empty = document.createElement('div');
+            empty.className='player-card';
+            empty.style.opacity=0.3;
+            empty.innerHTML = `<div class="player-name">Empty Slot</div><div style="font-size:13px;color:var(--muted)">Available</div><div style="margin-top:8px;color:var(--muted)">0 pts</div>`;
+            playerList.appendChild(empty);
+          }
+        }
+
+        // click delegations on playerList (remove)
+        playerList.addEventListener('click', (e)=>{
+          const btn = e.target.closest('button[data-action="remove"]');
+          if(btn){
+            const name = btn.dataset.name;
+            players = players.filter(p=>p.name !== name);
+            saveToStorage(); renderPlayerList(); updatePointsTable();
+          }
+        });
+
+        // Reset full game
+        resetBtn.addEventListener('click', resetGame);
+        globalReset.addEventListener('click', resetGame);
+        window.addEventListener('keydown', (e)=>{ if(e.key === 'F11'){ e.preventDefault && e.preventDefault(); resetGame(); } });
+
+        function resetGame(){
+          if(!confirm('Reset game? All progress will be lost.')) return;
+          players = []; currentScene = null; clearInterval(timerInterval); timerInterval=null; timeRemaining=180;
+          sceneContent.innerHTML = '<p style="margin:0">No active scene. Generate a scene to begin.</p>';
+          timerDisplay.textContent = formatTime(180);
+          saveToStorage(); renderPlayerList(); updatePointsTable(); clearPlayerInputs();
+          localStorage.removeItem('vipPlayers');
+          localStorage.removeItem('vipScene');
+        }
+
+        // utility shuffle
+        function shuffle(arr){ return arr.slice().sort(()=>0.5-Math.random()); }
+        function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+        // Generate scene
+        generateBtn.addEventListener('click', ()=>{
+          if(players.length < 2){ alert('Need at least 2 players to generate a scene'); return; }
+          const numParticipants = parseInt(participantsSelect.value,10);
+          const duration = parseInt(sceneDurationInput.value,10) || 180;
+          if(players.length < numParticipants){ alert(`Not enough players for ${numParticipants} participants`); return; }
+
+          const shuffled = shuffle(players).slice(0, numParticipants);
+          // build scene description
+          let html = `<div><p><strong>Participants:</strong> ${shuffled.map(p=>escapeHtml(p.name)).join(', ')}</p></div>`;
+          shuffled.forEach((p, idx)=>{
+            const actionIndex = Math.floor(Math.random() * Math.max(1, (p.doActions||[]).length));
+            const action = (p.doActions && p.doActions.length) ? p.doActions[actionIndex] : `Take a moment to introduce yourself confidently.`;
+            html += `<div class="action-text blue-text"><strong>${escapeHtml(p.name)}</strong> will: ${escapeHtml(action)}</div>`;
+          });
+
+          // rules aggregated
+          html += `<div style="margin-top:12px"><strong>Rules for scene:</strong></div>`;
+          shuffled.forEach((p)=>{
+            const ruleIndex = Math.floor(Math.random() * Math.max(1, (p.dontRules||[]).length));
+            const rule = (p.dontRules && p.dontRules.length) ? p.dontRules[ruleIndex] : `Respect boundaries and be kind.`;
+            html += `<div class="action-text pink-text">${escapeHtml(rule)}</div>`;
+          });
+
+          sceneContent.innerHTML = html;
+          currentScene = { participants: shuffled.map(x=>x.name), duration, assignments: {}, started:false, startAt:null };
+          timeRemaining = duration;
+          updateTimerDisplay();
+          saveToStorage();
+
+          // After generation, open assign modal automatically
+          openAssignForScene();
+        });
+
+        // Open assignment modal (or via button)
+        openAssignBtn.addEventListener('click', openAssignForScene);
+        function openAssignForScene(){
+          if(!currentScene){ alert('No scene. Generate a scene first.'); return; }
+          // build assign list
+          assignList.innerHTML = '';
+          currentScene.participants.forEach(name=>{
+            const row = document.createElement('div');
+            row.className = 'choice-row';
+            row.innerHTML = `
+              <div style="display:flex;align-items:center;gap:12px">
+                <div style="font-weight:800">${escapeHtml(name)}</div>
+                <div style="font-size:13px;color:var(--muted)"> (choose)</div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <label><input type="radio" name="choice-${escapeHtml(name)}" value="act"> Act</label>
+                <label><input type="radio" name="choice-${escapeHtml(name)}" value="watch" checked> Watch</label>
+              </div>
+            `;
+            assignList.appendChild(row);
+          });
+          assignModal.style.display = 'flex';
+          assignModal.setAttribute('aria-hidden','false');
+        }
+
+        assignCancel.addEventListener('click', ()=>{
+          assignModal.style.display = 'none';
+          assignModal.setAttribute('aria-hidden','true');
+        });
+
+        // Confirm assignments and immediately start play
+        assignConfirm.addEventListener('click', ()=>{
+          // read choices
+          const assignments = {};
+          currentScene.participants.forEach(name=>{
+            const r = document.querySelector(`input[name="choice-${CSS.escape(name)}"]:checked`);
+            assignments[name] = (r && r.value==='act') ? 'act' : 'watch';
+          });
+          currentScene.assignments = assignments;
+          assignModal.style.display = 'none';
+          assignModal.setAttribute('aria-hidden','true');
+
+          // Set performing flags on players
+          players.forEach(p=> p.performing = !!(currentScene.assignments[p.name] === 'act'));
+          saveToStorage(); renderPlayerList(); updatePointsTable();
+
+          // Start the scene automatically
+          startScene();
+        });
+
+        // Start scene
+        startBtn.addEventListener('click', ()=>{ if(!currentScene){ alert('No scene to start. Generate scene first.'); return; } startScene(); });
+
+        function startScene(){
+          if(!currentScene) { alert('No scene selected. Generate one first.'); return; }
+          if(!currentScene.assignments || Object.keys(currentScene.assignments).length === 0) {
+            alert('Please assign Act/Watch roles first.');
+            openAssignForScene();
+            return;
+          }
+          if(currentScene.started){ alert('Scene already running'); return; }
+          
+          currentScene.started = true;
+          currentScene.startAt = Date.now();
+          timeRemaining = currentScene.duration || 180;
+          updateTimerDisplay();
+          if(timerInterval) clearInterval(timerInterval);
+          timerInterval = setInterval(()=>{ timeRemaining--; updateTimerDisplay(); if(timeRemaining<=0){ clearInterval(timerInterval); timerInterval=null; endScene(); } }, 1000);
+          // UI:
+          sceneContent.insertAdjacentHTML('afterbegin', `<div style="font-size:13px;color:var(--accent); padding-bottom: 10px; border-bottom: 1px solid var(--secondary); margin-bottom: 10px;"><strong>PLAYING:</strong> ${Object.entries(currentScene.assignments).map(([n,c])=>n+'→'+c.toUpperCase()).join(', ')}</div>`);
+          saveToStorage();
+        }
+
+        // End scene & award points
+        endBtn.addEventListener('click', endScene);
+
+        function endScene(){
+          if(!currentScene || !currentScene.started){ alert('No active scene'); return; }
+          if(timerInterval){ clearInterval(timerInterval); timerInterval=null; }
+          
+          currentScene.started = false; // Mark as no longer running
+          
+          // award points: ACT = 10, WATCH = 1
+          const summary = [];
+          currentScene.participants.forEach(name=>{
+            const p = players.find(x=>x.name===name);
+            if(!p) return;
+            const choice = currentScene.assignments && currentScene.assignments[name] ? currentScene.assignments[name] : 'watch';
+            const pts = (choice === 'act') ? 10 : 1;
+            p.points = (p.points || 0) + pts;
+            summary.push({ name, choice, pts });
+            // reset performing flag
+            p.performing = false;
+          });
+          // Save and update UI
+          saveToStorage(); renderPlayerList(); updatePointsTable();
+
+          // Display result modal
+          resultText.innerHTML = `<div style="font-weight:800; font-family: var(--font-rajdhani);">Points awarded:</div>
+            <ul style="margin-top:8px; list-style-type: none; padding-left: 0;">${summary.map(s=>`<li style="margin-bottom: 5px; background: var(--mediumgrey); padding: 5px;"><strong>${escapeHtml(s.name)}</strong> — ${escapeHtml(s.choice.toUpperCase())} → <strong style="color: var(--accent);">${s.pts} pts</strong></li>`).join('')}</ul>`;
+          resultModal.style.display = 'flex';
+          resultModal.setAttribute('aria-hidden','false');
+
+          // mark scene complete
+          currentScene = null;
+          saveToStorage();
+        }
+
+        resultClose.addEventListener('click', ()=>{
+          resultModal.style.display='none'; resultModal.setAttribute('aria-hidden','true');
+          sceneContent.innerHTML = '<p style="margin:0">No active scene. Generate a scene to begin.</p>';
+          timerDisplay.textContent = formatTime(180);
+          timerDisplay.style.color = 'var(--rose-gold)';
+        }
+        );
+
+        // Timer display
+        function updateTimerDisplay(){
+          timerDisplay.textContent = formatTime(timeRemaining);
+          if(timeRemaining <= 30 && timeRemaining > 0) {
+              timerDisplay.style.color = 'var(--red)';
+              timerDisplay.style.animation = 'blink 0.5s steps(1) infinite';
+          } else if (timeRemaining <= 0) {
+              timerDisplay.style.color = 'var(--red)';
+              timerDisplay.style.animation = 'none';
+          }
+          else {
+              timerDisplay.style.color = 'var(--rose-gold)';
+              timerDisplay.style.animation = 'none';
+          }
+        }
+        function formatTime(s){
+          const m = Math.floor(s/60); const sec = Math.max(0, s%60);
+          return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+        }
+
+        // points table
+        function updatePointsTable(){
+          pointsTableBody.innerHTML = '';
+          const sorted = players.slice().sort((a,b)=>b.points - a.points);
+          sorted.forEach(p=>{
+            const tr = document.createElement('tr');
+            const genderDisplay = (p.gender==='male'?'M': (p.gender==='female'?'F':'O'));
+            tr.innerHTML = `<td>${escapeHtml(p.name)}</td><td>${genderDisplay}</td><td class="player-points">${p.points}</td><td>${p.performing ? 'ACT' : '—'}</td>`;
+            pointsTableBody.appendChild(tr);
+          });
+          for(let i=sorted.length;i<12;i++){
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td style="opacity:.5">-</td><td style="opacity:.5">-</td><td style="opacity:.5">0</td><td style="opacity:.5">-</td>`;
+            pointsTableBody.appendChild(tr);
+          }
+        }
+
+        // load state on start
+        window.addEventListener('load', () => {
+            createParticles(); // From File 1
+            
+            // Logic from File 2
+            loadFromStorage();
+            renderPlayerList();
+            updatePointsTable();
+            if(currentScene && currentScene.participants){
+              sceneContent.innerHTML = `<p style="margin:0"><strong>Loaded Scene:</strong> ${currentScene.participants.join(', ')}</p>`;
+              timeRemaining = currentScene.duration || 180;
+              updateTimerDisplay();
+            }
+        });
+
+        // Accessibility: Enter key flows
+        document.addEventListener('keydown', (e)=>{
+          if(e.key === 'Enter'){
+            if(gameShell.style.display === 'none'){ showGameShell(); }
+          }
+        });
+
+    </script>
+</body>
+</html>
